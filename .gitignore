@@ -183,5 +183,8 @@ temp/
 *.patch
 *.diff
 
+# dev-check results (scripts/dev-check.sh → .dev-check/last.json)
+.dev-check/
+
 # Local git worktrees (see hyperdrive AGENTS.md "Git worktrees")
 .worktrees/
