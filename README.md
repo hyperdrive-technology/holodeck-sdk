@@ -33,7 +33,7 @@ and [good first issues](https://github.com/hyperdrive-technology/holodeck-sdk/is
 
 ## Quick start
 
-Use **Node 26.13.0** ([`.node-version`](.node-version)) and **pnpm 12.16.1** to match
+Use **Node 26.14.0** ([`.node-version`](.node-version)) and **pnpm 12.16.1** to match
 CI. pnpm 12 fails an install on dependency build scripts not approved in the
 workspace's `allowBuilds` setting.
 
