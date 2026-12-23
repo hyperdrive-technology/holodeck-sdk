@@ -209,6 +209,9 @@ fail. Inspect the registry after a callback error; retrying the same install or
 registration will report a duplicate. When `registerKind()` hits callback
 errors it throws a `KindRegistrationError` (a subclass of `AggregateError`) whose
 `unregister` property is the function a successful call would have returned.
+When `install()` hits callback errors it throws an `InstallError` (also a subclass
+of `AggregateError`) whose `result` property is the `InstallResult` the successful
+call would have returned.
 A `registerKind()` call for a kind whose replay validation is still running
 (for example from inside a `validate` callback) fails with `DUPLICATE_KIND`. Runtimes must support `AggregateError`.
 

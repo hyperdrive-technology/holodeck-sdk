@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `InstallError`: `install()` now throws this `AggregateError` subclass when an `onInstall` hook or subscriber fails after the install committed; its `result` property carries the `InstallResult` (routed ids and pending kinds) that a successful call would have returned (#18).
 - Packaging contract v1 ([docs/PACKAGING.md](docs/PACKAGING.md)): `holodeck.package.v1` manifests
   (`validateHolodeckPackageManifest`, `packageRoles`, `checkExtensionMatchesManifest`, JSON Schema),
   `HolodeckEngine` descriptors, and `HolodeckHost` (engine registration with API compatibility,

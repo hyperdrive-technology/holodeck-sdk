@@ -93,6 +93,24 @@ export class KindRegistrationError extends AggregateError {
   }
 }
 
+/**
+ * Thrown by `install` when the extension was committed but an `onInstall` hook
+ * or an `installed` subscriber failed. It is still an `AggregateError` and
+ * additionally carries the `InstallResult` that the successful call would have
+ * returned, so the caller keeps `installed` / `pending` for the committed
+ * extension.
+ */
+export class InstallError extends AggregateError {
+  constructor(
+    errors: Iterable<unknown>,
+    message: string,
+    public readonly result: InstallResult,
+  ) {
+    super(errors, message);
+    this.name = 'InstallError';
+  }
+}
+
 interface KindSlot {
   def: ContributionKind;
   kind: string;
@@ -197,7 +215,11 @@ export class ContributionRegistry {
     return this.kinds.has(kind);
   }
 
-  /** Install an extension. Validation is atomic; callback errors leave the install committed. */
+  /**
+   * Install an extension. Validation is atomic; callback errors leave the install
+   * committed and throw an `InstallError` (an `AggregateError`) that carries the
+   * same `InstallResult` a successful call would have returned.
+   */
   install(ext: HolodeckExtension): InstallResult {
     // Snapshot every kind before validators run: a validator can close over and
     // mutate the caller's extension, including contributions in a later kind.
@@ -231,11 +253,18 @@ export class ContributionRegistry {
       this.commitItems(slot, items, extensionId);
       installed[slot.kind] = items.map(({ id }) => id);
     }
-    this.emit(
-      { type: 'installed', extensionId, kinds: Object.keys(installed) },
-      routed.map(([slot, items]) => () => slot.onInstall?.(items.map(({ item }) => item), extensionId)),
-    );
-    return { extensionId, installed, pending };
+    const result: InstallResult = { extensionId, installed, pending };
+    try {
+      this.emit(
+        { type: 'installed', extensionId, kinds: Object.keys(installed) },
+        routed.map(([slot, items]) => () => slot.onInstall?.(items.map(({ item }) => item), extensionId)),
+      );
+    } catch (error) {
+      // The extension is committed; hand the caller the result it would otherwise lose.
+      if (error instanceof AggregateError) throw new InstallError(error.errors, error.message, result);
+      throw error;
+    }
+    return result;
   }
 
   /** Remove an extension completely before callbacks; callback errors do not restore it. */

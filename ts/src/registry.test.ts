@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   ContributionRegistry,
   ContributionRegistryError,
+  InstallError,
   KindRegistrationError,
   packToExtension,
   runContributionKindConformance,
@@ -720,6 +721,37 @@ describe('packToExtension', () => {
     // Idempotent, and the kind can be registered again.
     (failure as KindRegistrationError).unregister();
     expect(() => r.registerKind(partKind)).toThrow(KindRegistrationError);
+  });
+
+  it('exposes the committed InstallResult on the error when install hooks or subscribers fail (#18)', () => {
+    const r = new ContributionRegistry();
+    const hookError = new Error('hook');
+    const subError = new Error('sub');
+    r.registerKind<Part>({ ...partKind, onInstall: () => { throw hookError; } });
+    r.subscribe((c) => {
+      if (c.type === 'installed') throw subError;
+    });
+    const ext: HolodeckExtension = {
+      id: 'pack', version: '1', contributions: { 'test.part': [tank], 'test.future': [{ id: 'future' }] },
+    };
+    let failure: unknown;
+    try {
+      r.install(ext);
+    } catch (error) {
+      failure = error;
+    }
+    expect(failure).toBeInstanceOf(AggregateError);
+    expect(failure).toBeInstanceOf(InstallError);
+    expect((failure as InstallError).errors).toEqual([hookError, subError]);
+    const result = (failure as InstallError).result;
+    expect(result.extensionId).toBe('pack');
+    expect({ ...result.installed }).toEqual({ 'test.part': [tank.id] });
+    expect([...result.pending]).toEqual(['test.future']);
+    // The install stays committed, and a retry is still a duplicate.
+    expect(r.installedExtensions()).toHaveLength(1);
+    expect(r.list(partKind.kind)).toEqual([tank]);
+    expect(r.pending()).toEqual({ 'test.future': [{ id: 'future' }] });
+    expect(() => r.install(ext)).toThrow(/already installed/);
   });
 
   it('rejects a nested registerKind for the same kind during replay validation (#20)', () => {
