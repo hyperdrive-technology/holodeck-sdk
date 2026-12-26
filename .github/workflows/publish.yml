@@ -1,18 +1,10 @@
-name: Publish Packages
+name: Release checks
 
-# Tag-only: PR / main checks live in test.yml. The tests run again here on purpose:
-# they gate the publish of exactly the tagged commit.
-#
-# Runs on boat.dev like the rest of CI. `npm publish` authenticates with the
-# NPM_TOKEN secret, which works on any runner. Do NOT add `--provenance` (or
-# `publishConfig.provenance`) while publish-npm is on boat: npm only issues
-# provenance attestations from GitHub-hosted runners and fails the publish on a
-# self-hosted one. If provenance is wanted, move publish-npm alone to a
-# GitHub-hosted runner and give it `permissions: id-token: write`.
+# This workflow no longer publishes anything, and tags no longer trigger it.
+# Holodeck packages are private: they are released with scripts/private-release.mjs
+# to GitHub Packages (never registry.npmjs.org).
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_dispatch:
 
 jobs:
   test-typescript:
@@ -55,55 +47,6 @@ jobs:
         run: |
           cd ts
           pnpm exec vitest run
-
-  publish-npm:
-    name: Publish to NPM
-    runs-on: boat
-    timeout-minutes: 15
-    # The schema gate blocks the publish too (it used to run alongside without gating it).
-    needs: [test-typescript, validate-schema]
-    if: startsWith(github.ref, 'refs/tags/v')
-    
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-        with:
-          version: 12.16.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          registry-url: 'https://registry.npmjs.org'
-          
-      - name: Install dependencies
-        run: |
-          cd ts
-          pnpm install --frozen-lockfile
-          
-      - name: Build
-        run: |
-          cd ts
-          pnpm build
-          
-      - name: Extract version from tag
-        id: get_version
-        run: echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
-        
-      - name: Update package version
-        run: |
-          cd ts
-          npm version ${{ steps.get_version.outputs.VERSION }} --no-git-tag-version
-          
-      - name: Publish to NPM
-        run: |
-          cd ts
-          npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   validate-schema:
     name: Validate JSON Schema

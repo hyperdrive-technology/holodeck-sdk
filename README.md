@@ -72,7 +72,7 @@ and [CONTRIBUTING.md](CONTRIBUTING.md) for focused tests.
 | [`examples/README.md`](examples/README.md) | Pointers to SDK usage examples |
 | [`.github/workflows/test.yml`](.github/workflows/test.yml) | Pull request checks (opt-in: `ci` label) |
 | [`scripts/dev-check.sh`](scripts/dev-check.sh), [`TESTING.md`](TESTING.md) | Local check ladder (`fast` / `push` / `full`) and pre-push hook |
-| [`.github/workflows/publish.yml`](.github/workflows/publish.yml) | Tag-triggered package release workflow |
+| [`.github/workflows/publish.yml`](.github/workflows/publish.yml) | Manual release checks (publishes nothing; see `scripts/private-release.mjs`) |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release history |
 
 ## Core concepts

@@ -29,7 +29,7 @@ posts as `ci/local`. Installs run only when `ts/node_modules` is missing or olde
 | L2 `push` | before a PR / review | typecheck, test, schema, dev-check self-tests | ≤ 5 min | ~4.5 s |
 | L3 `full` | before merging a minor PR | L2 + build + dist smoke test (= every `test.yml` command) | — | ~6 s |
 | L4 heavy CI | once, on the final reviewed head of a major PR | `test.yml` on boat | — | — |
-| L5 release | `v*` tag | `publish.yml` (tests, schema, build, npm publish); coverage `cd ts && pnpm test:coverage` | — | — |
+| L5 release | manual | `publish.yml` (tests, schema, build; publishes nothing); coverage `cd ts && pnpm test:coverage` | — | — |
 
 ## What a change selects (`fast`)
 
