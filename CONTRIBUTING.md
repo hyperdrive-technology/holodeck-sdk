@@ -62,8 +62,10 @@ The package has lint scripts, but there is no ESLint configuration yet, so
 linting is not a working local check or a CI gate. Coverage
 (`pnpm test:coverage`) is a release-time check with 80 % thresholds.
 
-[`publish.yml`](.github/workflows/publish.yml) runs on `v*` tags and contains
-the npm release job. Releases are maintained separately from contribution PRs.
+Packages are private. `scripts/private-release.mjs` packs them as
+`@hyperdrive-technology/holodeck-*` and publishes to GitHub Packages only; the source
+manifests are `"private": true` so `npm publish` cannot send them to a public registry.
+[`publish.yml`](.github/workflows/publish.yml) is a manual check run that publishes nothing.
 
 ## Making changes
 
