@@ -41,6 +41,10 @@ export function releaseManifest(source, versionOf) {
       }),
     );
   }
+  // A package must not install its own copy of a peer (two Reacts in one app break hooks).
+  for (const name of Object.keys(out.peerDependencies ?? {})) {
+    if (out.dependencies) out.dependencies = Object.fromEntries(Object.entries(out.dependencies).filter(([d]) => d !== name));
+  }
   return out;
 }
 

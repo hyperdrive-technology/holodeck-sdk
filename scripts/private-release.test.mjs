@@ -27,6 +27,11 @@ test('renames to the owner scope and versions internal dependencies', () => {
   assert.deepEqual(out.publishConfig, { registry: 'https://npm.pkg.github.com', access: 'restricted' });
 });
 
+test('a peer is never also a dependency', () => {
+  const out = releaseManifest({ ...source, dependencies: { react: '19.2.5', three: '1' }, peerDependencies: { react: '^19' } }, () => '1');
+  assert.deepEqual(out.dependencies, { three: '1' });
+});
+
 test('refuses a local path that is not a Holodeck package', () => {
   assert.throws(() => releaseManifest({ ...source, dependencies: { other: 'file:../x' } }, () => '1'), /unpublishable/);
 });
